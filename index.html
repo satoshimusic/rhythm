@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>リズム練習帳</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap');
+
+:root {
+  --paper: #f7f3ec;
+  --paper2: #ede9df;
+  --ink: #1c1810;
+  --ink-light: #6b6355;
+  --ink-faint: #b8b0a0;
+  --rule: #c8c0b0;
+  --accent-red: #c0392b;
+  --accent-blue: #2471a3;
+  --accent-green: #1e8449;
+  --gold: #b7860b;
+  --hit-ring: rgba(192, 57, 43, 0.3);
+  --shadow: rgba(28, 24, 16, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #d4cfc4;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(180,170,150,0.3) 0%, transparent 60%);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px 48px;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+
+.notebook {
+  width: 100%;
+  max-width: 720px;
+  background: var(--paper);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow:
+    -4px 0 0 #a09880,
+    -6px 0 0 #c0b8a8,
+    0 4px 24px rgba(0,0,0,0.18),
+    0 1px 4px rgba(0,0,0,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Spine */
+.notebook::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 28px;
+  background: linear-gradient(to right, #8a8070, #a09880 40%, var(--paper2));
+  z-index: 2;
+}
+
+/* Ruled lines */
+.notebook::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(180,170,150,0.35) 32px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.notebook-inner {
+  padding: 28px 32px 32px 44px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Title */
+.page-title {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.page-subtitle {
+  font-size: 11px;
+  color: var(--ink-light);
+  letter-spacing: 0.12em;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+/* Settings panel */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.setting-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setting-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-light);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.setting-label span {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--rule);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.range-val {
+  font-family: 'Lora', serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 36px;
+  text-align: right;
+}
+
+select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--rule);
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  padding: 3px 0;
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Staff / Score */
+.score-section {
+  margin-bottom: 20px;
+}
+
+.score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.score-title {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-light);
+  text-transform: uppercase;
+}
+
+.regenerate-btn {
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink-light);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.15s;
+}
+.regenerate-btn:hover {
+  border-color: var(--ink-light);
+  color: var(--ink);
+}
+
+/* Staff SVG wrapper */
+.staff-wrap {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 16px 12px 12px;
+  position: relative;
+}
+
+svg.staff {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Beat number row */
+.beat-numbers {
+  display: flex;
+  padding: 6px 0 0;
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  color: var(--ink-faint);
+  position: relative;
+}
+
+/* Play track */
+.track-section {
+  margin-bottom: 20px;
+}
+
+.track-wrap {
+  position: relative;
+  height: 56px;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.track-cursor {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent-red);
+  left: 0;
+  box-shadow: 0 0 8px rgba(192,57,43,0.5);
+  transition: left 0.04s linear;
+  z-index: 5;
+}
+
+.track-beat-line {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+
+.track-beat-line.strong {
+  background: rgba(28,24,16,0.2);
+  width: 1.5px;
+}
+
+.track-note {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+  border: 2.5px solid;
+  cursor: default;
+  transition: transform 0.08s;
+}
+
+.track-note.type-a {
+  background: rgba(192,57,43,0.1);
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+.track-note.type-b {
+  background: rgba(36,113,163,0.1);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.track-note.hit-anim {
+  animation: trackHit 0.35s forwards;
+}
+
+.track-note.missed {
+  opacity: 0.18;
+}
+
+@keyframes trackHit {
+  0%   { transform: translate(-50%, -50%) scale(1.6); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+}
+
+/* Hit zone indicator */
+.hit-zone-indicator {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 1.5px dashed rgba(192,57,43,0.25);
+  border-right: 1.5px dashed rgba(192,57,43,0.25);
+  background: rgba(192,57,43,0.03);
+  z-index: 2;
+}
+
+/* Progress */
+.progress-wrap {
+  height: 3px;
+  background: var(--paper2);
+  margin-bottom: 16px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+/* Judgment */
+.judgment-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-bottom: 12px;
+}
+
+.judgment-text {
+  font-family: 'Lora', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+.judgment-text.show-perfect {
+  color: var(--gold);
+  animation: judgeShow 0.55s forwards;
+}
+.judgment-text.show-good {
+  color: var(--accent-green);
+  animation: judgeShow 0.55s forwards;
+}
+.judgment-text.show-miss {
+  color: var(--accent-red);
+  animation: judgeShow 0.55s forwards;
+}
+
+@keyframes judgeShow {
+  0%   { opacity: 0; transform: translateY(6px); }
+  20%  { opacity: 1; transform: translateY(0); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Input area */
+.input-section {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.hit-btn {
+  flex: 1;
+  max-width: 220px;
+  height: 72px;
+  border-radius: 8px;
+  border: 2px solid;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: white;
+  user-select: none;
+  transition: transform 0.07s, box-shadow 0.07s;
+  position: relative;
+  overflow: hidden;
+}
+
+.hit-btn.single-mode {
+  max-width: 320px;
+}
+
+.hit-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.07s;
+}
+
+.hit-btn.pressed {
+  transform: scale(0.95);
+}
+.hit-btn.pressed::after { opacity: 0.1; }
+
+.hit-btn.type-a { border-color: var(--accent-red); color: var(--accent-red); }
+.hit-btn.type-b { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+.btn-label {
+  font-size: 17px;
+  font-weight: 700;
+  z-index: 1;
+}
+.btn-key {
+  font-size: 11px;
+  opacity: 0.55;
+  z-index: 1;
+  letter-spacing: 0.08em;
+}
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  background: white;
+}
+
+.stat-cell {
+  flex: 1;
+  padding: 8px 4px;
+  text-align: center;
+  border-right: 1px solid var(--rule);
+}
+.stat-cell:last-child { border-right: none; }
+
+.stat-val {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.stat-val.c-perfect { color: var(--gold); }
+.stat-val.c-good { color: var(--accent-green); }
+.stat-val.c-miss { color: var(--accent-red); }
+
+.stat-name {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* Control buttons */
+.ctrl-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ctrl-btn {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.05em;
+}
+
+.ctrl-btn.primary {
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  color: var(--paper);
+}
+.ctrl-btn.primary:hover { background: #2c2820; }
+.ctrl-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ctrl-btn.secondary {
+  background: transparent;
+  border: 2px solid var(--rule);
+  color: var(--ink-light);
+}
+.ctrl-btn.secondary:hover { border-color: var(--ink-light); color: var(--ink); }
+
+/* Combo badge */
+.combo-badge {
+  display: inline-block;
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--gold);
+  min-height: 18px;
+  margin-left: 8px;
+  vertical-align: middle;
+  transition: opacity 0.2s;
+}
+
+/* Note legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--paper2);
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-light);
+}
+
+.legend-sym {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.legend-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.legend-name {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.legend-dur {
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+/* Result overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,24,16,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.overlay.show { display: flex; }
+
+.result-card {
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 40px 48px;
+  text-align: center;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.3);
+  min-width: 300px;
+}
+
+.result-grade {
+  font-family: 'Lora', serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.grade-S { color: var(--gold); }
+.grade-A { color: var(--accent-green); }
+.grade-B { color: var(--accent-blue); }
+.grade-C { color: var(--ink-light); }
+
+.result-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.result-breakdown {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.rb-item { text-align: center; }
+.rb-val {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.rb-name {
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.result-acc {
+  font-family: 'Lora', serif;
+  font-size: 15px;
+  color: var(--ink-light);
+  margin-bottom: 24px;
+}
+
+@media (max-width: 560px) {
+  .settings-grid { grid-template-columns: 1fr 1fr; }
+  .notebook-inner { padding: 24px 20px 28px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="notebook">
+<div class="notebook-inner">
+
+  <div class="page-title">
+    リズム練習帳
+    <span class="combo-badge" id="comboBadge"></span>
+  </div>
+  <div class="page-subtitle">RHYTHM PRACTICE — 2 MEASURES</div>
+
+  <!-- Settings -->
+  <div class="settings-grid">
+    <div class="setting-item">
+      <div class="setting-label">BPM</div>
+      <div class="range-row">
+        <input type="range" id="bpmSlider" min="40" max="180" value="80" step="4">
+        <div class="range-val" id="bpmVal">80</div>
+      </div>
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">難易度</div>
+      <select id="diffSel">
+        <option value="easy">初級</option>
+        <option value="normal" selected>中級</option>
+        <option value="hard">上級</option>
+        <option value="extreme">超上級</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Note legend -->
+  <div class="legend" id="legendArea"></div>
+
+  <!-- Staff -->
+  <div class="score-section">
+    <div class="score-header">
+      <div class="score-title">譜面</div>
+      <button class="regenerate-btn" onclick="generateAndDraw()">↺ 譜面を変える</button>
+    </div>
+    <div class="staff-wrap">
+      <svg id="staffSvg" class="staff" viewBox="0 0 680 110" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="beatNumRow" class="beat-numbers"></div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <!-- Track -->
+  <div class="track-section">
+    <div class="track-wrap" id="trackWrap">
+      <div class="hit-zone-indicator"></div>
+    </div>
+  </div>
+
+  <!-- Judgment -->
+  <div class="judgment-row">
+    <span class="judgment-text" id="judgeText"></span>
+  </div>
+
+  <!-- Input -->
+  <div class="input-section" id="inputSection"></div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-cell">
+      <div class="stat-val c-perfect" id="sPerfect">0</div>
+      <div class="stat-name">Perfect</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val c-good" id="sGood">0</div>
+      <div class="stat-name">Good</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val c-miss" id="sMiss">0</div>
+      <div class="stat-name">Miss</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" id="sCombo">0</div>
+      <div class="stat-name">Combo</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" id="sScore">0</div>
+      <div class="stat-name">Score</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="ctrl-row">
+    <button class="ctrl-btn primary" id="startBtn" onclick="startGame()">スタート</button>
+    <button class="ctrl-btn secondary" id="previewBtn" onclick="previewRhythm()">♪ お手本を聴く</button>
+    <button class="ctrl-btn secondary" onclick="generateAndDraw()">新しい譜面</button>
+  </div>
+
+</div><!-- /notebook-inner -->
+</div><!-- /notebook -->
+
+<!-- Result overlay -->
+<div class="overlay" id="overlay">
+  <div class="result-card">
+    <div class="result-grade" id="resGrade">S</div>
+    <div class="result-label">RESULT</div>
+    <div class="result-acc" id="resAcc">正答率 100%</div>
+    <div class="result-breakdown">
+      <div class="rb-item"><div class="rb-val" style="color:var(--gold)" id="resPerfect">0</div><div class="rb-name">Perfect</div></div>
+      <div class="rb-item"><div class="rb-val" style="color:var(--accent-green)" id="resGood">0</div><div class="rb-name">Good</div></div>
+      <div class="rb-item"><div class="rb-val" style="color:var(--accent-red)" id="resMiss">0</div><div class="rb-name">Miss</div></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn primary" onclick="restartSame()">もう一度</button>
+      <button class="ctrl-btn secondary" onclick="closeResult()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIG ====================
+
+const NOTE_TYPES = {
+  // quarter notes (1 beat)
+  quarter: { sym: '♩', name: '四分音符', duration: 1, beats: [0] },
+  // half note (2 beats)  — spans 2 positions
+  half:    { sym: '𝅗𝅥', name: '二分音符', duration: 2, beats: [] },
+  // 8th note (half beat)
+  eighth:  { sym: '♪', name: '八分音符', duration: 0.5, beats: [] },
+  // 16th note (quarter beat)
+  sixteenth:{ sym: '𝅘𝅥𝅯', name: '十六分音符', duration: 0.25, beats: [] },
+};
+
+// Difficulty definitions
+// noteVal: 'quarter'|'dotted_quarter'|'eighth'|'dotted_eighth'|'sixteenth'|'triplet_eighth'
+// triplet_eighth = 1/3 beat each (3 fit in 1 beat)
+const DIFF_CONFIG = {
+  easy:    { baseVals: ['quarter', 'eighth'],               dotProb: 0,    tripletProb: 0,    density: 0.65 },
+  normal:  { baseVals: ['quarter', 'eighth'],               dotProb: 0.20, tripletProb: 0,    density: 0.68 },
+  hard:    { baseVals: ['quarter', 'eighth', 'sixteenth'],  dotProb: 0.25, tripletProb: 0.25, density: 0.75 },
+  extreme: { baseVals: ['quarter', 'eighth', 'sixteenth'],  dotProb: 0.30, tripletProb: 0.40, density: 0.80 },
+};
+
+// Note beat durations (in beats)
+const NOTE_VALS = {
+  quarter:         1,
+  dotted_quarter:  1.5,
+  eighth:          0.5,
+  dotted_eighth:   0.75,
+  sixteenth:       0.25,
+  triplet_eighth:  1/3,   // 3 fit in 1 beat
+};
+
+const BEATS_PER_MEASURE = 4;
+const NUM_MEASURES = 2;
+const TOTAL_BEATS = BEATS_PER_MEASURE * NUM_MEASURES;
+
+// ==================== STATE ====================
+let bpm = 80;
+let diff = 'normal';
+let notes = []; // {beat, noteVal, type:'a'|'b', hit:false, missed:false}
+let score = 0, perf = 0, good = 0, miss = 0, combo = 0, maxCombo = 0;
+let isPlaying = false;
+let startTime = null;
+let raf = null;
+let audioCtx = null;
+let notesDom = {};
+let usedNoteVals = [];
+
+// ==================== AUDIO ====================
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// Hand-clap sound: white noise burst shaped like a clap
+function playClap(atTime) {
+  const ctx = getCtx();
+  const t = atTime || ctx.currentTime;
+  const bufSize = ctx.sampleRate * 0.12;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  // Bandpass to shape it as a clap (1k–4kHz)
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1800;
+  bp.Q.value = 0.8;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.6, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+  src.start(t); src.stop(t + 0.12);
+}
+
+function playHit(type) {
+  playClap();
+}
+
+function playTick(strong) {
+  const ctx = getCtx();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type = 'sine';
+  o.frequency.value = strong ? 880 : 660;
+  g.gain.setValueAtTime(0.08, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+  o.start(); o.stop(ctx.currentTime + 0.06);
+}
+
+// Schedule a metronome tick at a precise Web Audio time
+function scheduleMetronomeTick(atTime, accent) {
+  const ctx = getCtx();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type = 'sine';
+  o.frequency.value = accent ? 880 : 660;
+  const vol = accent ? 0.12 : 0.06;
+  g.gain.setValueAtTime(vol, atTime);
+  g.gain.exponentialRampToValueAtTime(0.001, atTime + 0.06);
+  o.start(atTime);
+  o.stop(atTime + 0.07);
+}
+
+// ==================== PATTERN GEN ====================
+// Each note: {beat, noteVal, type:'a'|'b'|'rest', tripletGroup:null|int, hit, missed}
+// tripletGroup: notes sharing the same group number are drawn under one "3" bracket
+
+function isCovered(beat, notesList) {
+  return notesList.some(n => {
+    const nEnd = n.beat + NOTE_VALS[n.noteVal];
+    return n.beat <= beat + 0.001 && nEnd > beat + 0.001;
+  });
+}
+
+function generatePattern() {
+  notes = [];
+  usedNoteVals = new Set();
+  const cfg = DIFF_CONFIG[diff];
+  let tripletGroupCounter = 0;
+
+  function makeNote(beat, noteVal, asRest) {
+    const type = asRest ? 'rest' : 'a';
+    if (!asRest) usedNoteVals.add(noteVal);
+    return { beat: +beat.toFixed(6), noteVal, type, tripletGroup: null, hit: false, missed: false };
+  }
+
+  // ---- Easy: 四分音符中心、たまに八分音符ペアが1〜2組入るだけ ----
+  // 各小節を「1拍=1ブロック」で構成。ブロックは四分音符か八分×2のどちらか。
+  // 八分×2が出る確率は20%のみ、かつ1小節に最大1組まで。
+  if (diff === 'easy') {
+    for (let m = 0; m < NUM_MEASURES; m++) {
+      let eighthPairUsed = false;
+      for (let b = 0; b < BEATS_PER_MEASURE; b++) {
+        const beat = m * BEATS_PER_MEASURE + b;
+        const useEighths = !eighthPairUsed && Math.random() < 0.2;
+        if (useEighths) {
+          notes.push(makeNote(beat, 'eighth', false));
+          notes.push(makeNote(beat + 0.5, 'eighth', false));
+          eighthPairUsed = true;
+        } else {
+          notes.push(makeNote(beat, 'quarter', false));
+        }
+      }
+    }
+    usedNoteVals.add('quarter');
+    return;
+  }
+
+  // ---- Normal / hard / extreme ----
+  // Work measure by measure, filling with notes + possible triplet groups
+  for (let m = 0; m < NUM_MEASURES; m++) {
+    let cur = m * BEATS_PER_MEASURE;
+    const end = (m + 1) * BEATS_PER_MEASURE;
+
+    while (cur < end - 0.001) {
+      const rem = +(( end - cur).toFixed(6));
+
+      // Skip if already covered (shouldn't happen, but safety)
+      if (isCovered(cur, notes)) { cur += 0.25; continue; }
+
+      // Decide: rest, triplet, dotted, or plain note
+      const roll = Math.random();
+
+      // --- Triplet group ---
+      // 三連符は必ず拍の頭（整数拍）からのみ開始
+      const curBeatInMeasure = +((cur % BEATS_PER_MEASURE).toFixed(6));
+      const isOnBeat = curBeatInMeasure < 0.001 || Math.abs(curBeatInMeasure - Math.round(curBeatInMeasure)) < 0.001;
+      if (cfg.tripletProb > 0 && roll < cfg.tripletProb && isOnBeat) {
+        // Try quarter-triplet (needs 2 beats) or eighth-triplet (needs 1 beat)
+        if (rem >= 1 - 0.001) {
+          // 3 eighth-triplets filling 1 beat
+          // 最初は必ず音符。2・3番目は確率で休符（ただし全部休符にはしない）
+          const grp = tripletGroupCounter++;
+          for (let t = 0; t < 3; t++) {
+            const tBeat = +(( cur + t * NOTE_VALS.triplet_eighth).toFixed(6));
+            const asRest = t > 0 && Math.random() < 0.25;
+            const n = makeNote(tBeat, 'triplet_eighth', asRest);
+            n.tripletGroup = grp;
+            notes.push(n);
+          }
+          cur += 1;
+        } else {
+          // Not enough room, fall through to plain note
+          goto_plain();
+        }
+        continue;
+      }
+
+      // --- Dotted note ---
+      if (cfg.dotProb > 0 && roll < cfg.tripletProb + cfg.dotProb) {
+        let chosen = null;
+        if (rem >= 1.5 - 0.001 && cfg.baseVals.includes('quarter') && Math.random() < 0.6) chosen = 'dotted_quarter';
+        else if (rem >= 0.75 - 0.001) chosen = 'dotted_eighth';
+        if (chosen) {
+          notes.push(makeNote(cur, chosen, false));
+          cur += NOTE_VALS[chosen];
+          // 付点八分音符の直後は必ず十六分音符を置く（合わせて1拍になる）
+          if (chosen === 'dotted_eighth' && cur + NOTE_VALS.sixteenth <= end + 0.001) {
+            const followType = Math.random() > cfg.density ? 'rest' : null;
+            notes.push(makeNote(cur, 'sixteenth', followType === 'rest'));
+            usedNoteVals.add('sixteenth');
+            cur += NOTE_VALS.sixteenth;
+          }
+          continue;
+        }
+      }
+
+      // --- Rest ---
+      if (Math.random() > cfg.density) {
+        // Place a rest of appropriate size
+        let restVal = 'eighth';
+        if (rem >= 1 - 0.001) restVal = (Math.random() < 0.5) ? 'quarter' : 'eighth';
+        const n = makeNote(cur, restVal, true);
+        notes.push(n);
+        cur += NOTE_VALS[restVal];
+        continue;
+      }
+
+      // --- Plain note ---
+      {
+        const avail = cfg.baseVals.filter(v => NOTE_VALS[v] <= rem + 0.001);
+        if (!avail.length) { cur += 0.25; continue; }
+        const chosen = avail[Math.floor(Math.random() * avail.length)];
+        notes.push(makeNote(cur, chosen, false));
+        cur += NOTE_VALS[chosen];
+      }
+    }
+  }
+
+  // Dummy label for JS (not a real goto — just fallthrough handled above)
+  function goto_plain() {}
+
+  notes.sort((a, b) => a.beat - b.beat);
+
+  // Ensure minimum playable notes
+  const playable = notes.filter(n => n.type !== 'rest');
+  if (playable.length < 3) {
+    const rests = notes.filter(n => n.type === 'rest');
+    for (let r = 0; r < Math.min(3 - playable.length, rests.length); r++) {
+      rests[r].type = 'a';
+      usedNoteVals.add(rests[r].noteVal);
+    }
+  }
+}
+
+// ==================== STAFF DRAWING ====================
+const SV_W = 680, SV_H = 110;
+// ML_CLEF: space for clef + time sig. Note area starts at NOTE_AREA_X.
+// Each measure gets its own padded zone so notes never touch barlines.
+const ML_CLEF = 52;        // left edge of staff lines (clef lives here)
+const NOTE_AREA_X = 82;    // where note content starts (after clef+timesig)
+const NOTE_AREA_W = SV_W - NOTE_AREA_X - 16; // total width for 2 measures of notes
+const BAR_PAD = 10;        // padding on each side of every barline
+const LINE_Y = 72;
+const LINE_SPACING = 7;
+const NUM_LINES = 5;
+const NOTE_HEAD_Y = LINE_Y - 10;
+
+// Barline raw X positions (pure proportional, no padding)
+function barlineX(measure) {
+  // measure=0: start, measure=1: middle, measure=2: end
+  return NOTE_AREA_X + (measure / NUM_MEASURES) * NOTE_AREA_W;
+}
+
+// Convert beat → X for notes/rests, with padding away from barlines
+function beatToX(beat) {
+  const measure = Math.floor(beat / BEATS_PER_MEASURE);
+  const beatInMeasure = beat - measure * BEATS_PER_MEASURE;
+  // Usable width per measure, shrunk by BAR_PAD on each side
+  const usableW = NOTE_AREA_W / NUM_MEASURES - BAR_PAD * 2;
+  const measureStartX = barlineX(measure) + BAR_PAD;
+  return measureStartX + (beatInMeasure / BEATS_PER_MEASURE) * usableW;
+}
+
+function drawStaff() {
+  const svg = document.getElementById('staffSvg');
+  let h = '';
+
+  // Staff lines (full width)
+  for (let i = 0; i < NUM_LINES; i++) {
+    const y = LINE_Y - i * LINE_SPACING;
+    h += `<line x1="${ML_CLEF}" y1="${y}" x2="${SV_W - 16}" y2="${y}" stroke="#c8c0b0" stroke-width="1"/>`;
+  }
+
+  // Clef (percussion — two vertical bars)
+  h += `<rect x="${ML_CLEF}" y="${LINE_Y - (NUM_LINES-1)*LINE_SPACING}" width="3" height="${(NUM_LINES-1)*LINE_SPACING}" fill="#888" rx="1"/>`;
+  h += `<rect x="${ML_CLEF + 6}" y="${LINE_Y - (NUM_LINES-1)*LINE_SPACING}" width="3" height="${(NUM_LINES-1)*LINE_SPACING}" fill="#888" rx="1"/>`;
+
+  // Time signature
+  h += `<text x="${ML_CLEF + 18}" y="${LINE_Y - 10}" font-size="14" font-family="serif" fill="#444" text-anchor="middle">4</text>`;
+  h += `<text x="${ML_CLEF + 18}" y="${LINE_Y + 2}" font-size="14" font-family="serif" fill="#444" text-anchor="middle">4</text>`;
+
+  // Barlines at raw positions (not padded)
+  const topY = LINE_Y - (NUM_LINES - 1) * LINE_SPACING;
+  const botY = LINE_Y + 2;
+  // Opening
+  h += `<line x1="${barlineX(0)}" y1="${topY}" x2="${barlineX(0)}" y2="${botY}" stroke="#444" stroke-width="2"/>`;
+  // Middle
+  h += `<line x1="${barlineX(1)}" y1="${topY}" x2="${barlineX(1)}" y2="${botY}" stroke="#888" stroke-width="1.5"/>`;
+  // Double barline at end
+  h += `<line x1="${barlineX(2) - 4}" y1="${topY}" x2="${barlineX(2) - 4}" y2="${botY}" stroke="#444" stroke-width="1.5"/>`;
+  h += `<line x1="${barlineX(2)}" y1="${topY}" x2="${barlineX(2)}" y2="${botY}" stroke="#444" stroke-width="3"/>`;
+
+  // Helper: draw one notehead+stem (no flag/beam — beaming done separately)
+  function drawHead(hx, noteVal, color) {
+    const hy = NOTE_HEAD_Y;
+    const sx = hx + 5, st = hy - 22;
+    const isTriplet = noteVal.startsWith('triplet_');
+    const isDotted = noteVal.startsWith('dotted_');
+
+    if (isTriplet) {
+      // 1拍3連: notehead size of sixteenth note, no flag (beam drawn by bracket section)
+      h += `<ellipse cx="${hx}" cy="${hy}" rx="5" ry="3.8" fill="${color}" transform="rotate(-15,${hx},${hy})"/>`;
+      h += `<line x1="${sx}" y1="${hy}" x2="${sx}" y2="${st}" stroke="${color}" stroke-width="1.8"/>`;
+      return;
+    }
+
+    // Regular + dotted notes
+    const base = isDotted ? noteVal.replace('dotted_', '') : noteVal;
+
+    if (base === 'quarter') {
+      h += `<ellipse cx="${hx}" cy="${hy}" rx="6" ry="4.5" fill="${color}" transform="rotate(-15,${hx},${hy})"/>`;
+      h += `<line x1="${sx}" y1="${hy}" x2="${sx}" y2="${st}" stroke="${color}" stroke-width="1.8"/>`;
+    } else if (base === 'eighth') {
+      h += `<ellipse cx="${hx}" cy="${hy}" rx="5.5" ry="4" fill="${color}" transform="rotate(-15,${hx},${hy})"/>`;
+      h += `<line x1="${sx}" y1="${hy}" x2="${sx}" y2="${st}" stroke="${color}" stroke-width="1.8"/>`;
+      h += `<path d="M${sx},${st} C${sx+10},${st+4} ${sx+10},${st+10} ${sx+2},${st+14}" stroke="${color}" stroke-width="1.8" fill="none"/>`;
+    } else if (base === 'sixteenth') {
+      h += `<ellipse cx="${hx}" cy="${hy}" rx="5" ry="3.8" fill="${color}" transform="rotate(-15,${hx},${hy})"/>`;
+      h += `<line x1="${sx}" y1="${hy}" x2="${sx}" y2="${st}" stroke="${color}" stroke-width="1.8"/>`;
+      h += `<path d="M${sx},${st} C${sx+9},${st+4} ${sx+9},${st+8} ${sx+2},${st+12}" stroke="${color}" stroke-width="1.8" fill="none"/>`;
+      h += `<path d="M${sx},${st+7} C${sx+9},${st+11} ${sx+9},${st+15} ${sx+2},${st+19}" stroke="${color}" stroke-width="1.8" fill="none"/>`;
+    }
+    // Dot for dotted notes
+    if (isDotted) {
+      h += `<circle cx="${hx+10}" cy="${hy-2}" r="2.5" fill="${color}"/>`;
+    }
+  }
+
+  // Helper: draw a rest symbol
+  function drawRest(rx, noteVal) {
+    const rc = '#999';
+    const ry = NOTE_HEAD_Y - 2;
+    const isDotted = noteVal.startsWith('dotted_');
+    const base = isDotted ? noteVal.replace('dotted_', '') : noteVal;
+    if (base === 'quarter') {
+      h += `<path d="M${rx+3},${ry-10} L${rx-3},${ry-7} L${rx+5},${ry-3} C${rx+7},${ry-1} ${rx+4},${ry+2} ${rx+1},${ry+1} C${rx-4},${ry-1} ${rx-5},${ry+4} ${rx-2},${ry+8}" stroke="${rc}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (base === 'eighth' || base === 'triplet_eighth') {
+      h += `<circle cx="${rx+2}" cy="${ry-12}" r="3" fill="${rc}"/>`;
+      h += `<line x1="${rx+4}" y1="${ry-10}" x2="${rx-4}" y2="${ry+6}" stroke="${rc}" stroke-width="2" stroke-linecap="round"/>`;
+    } else if (base === 'sixteenth') {
+      h += `<circle cx="${rx+2}" cy="${ry-14}" r="2.5" fill="${rc}"/>`;
+      h += `<circle cx="${rx+2}" cy="${ry-7}" r="2.5" fill="${rc}"/>`;
+      h += `<line x1="${rx+4}" y1="${ry-12}" x2="${rx-2}" y2="${ry}" stroke="${rc}" stroke-width="1.8" stroke-linecap="round"/>`;
+      h += `<line x1="${rx+4}" y1="${ry-5}" x2="${rx-2}" y2="${ry+7}" stroke="${rc}" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+    if (isDotted) {
+      h += `<circle cx="${rx+12}" cy="${ry-2}" r="2.5" fill="${rc}"/>`;
+    }
+  }
+
+  // Draw all notes and rests
+  for (const note of notes) {
+    const x = beatToX(note.beat);
+    const color = '#c0392b';
+    if (note.type === 'rest') {
+      drawRest(x, note.noteVal);
+    } else {
+      drawHead(x, note.noteVal, color);
+    }
+  }
+
+  // Draw triplet brackets: group notes by tripletGroup, draw beam + "3"
+  const tripletGroups = {};
+  for (const note of notes) {
+    if (note.tripletGroup !== null) {
+      // Include all notes in group (both notes and rests) for bracket span
+      if (!tripletGroups[note.tripletGroup]) tripletGroups[note.tripletGroup] = [];
+      tripletGroups[note.tripletGroup].push(note);
+    }
+  }
+  for (const grp of Object.values(tripletGroups)) {
+    if (grp.length < 2) continue;
+    grp.sort((a, b) => a.beat - b.beat);
+    const stemY = NOTE_HEAD_Y - 22; // top of stems
+    const beamY = stemY;            // beam sits at stem tops
+    const bracketY = beamY - 8;    // "3" bracket sits above the beam
+    const midX = (beatToX(grp[0].beat) + beatToX(grp[grp.length-1].beat)) / 2 + 5;
+
+    // Draw thick beam bar connecting all stems in the group
+    const bx1 = beatToX(grp[0].beat) + 5;
+    const bx2 = beatToX(grp[grp.length-1].beat) + 5;
+    // Draw beam only between note (non-rest) members
+    const noteMembers = grp.filter(n => n.type !== 'rest');
+    const beamColor = '#c0392b';
+    if (noteMembers.length >= 2) {
+      const nbx1 = beatToX(noteMembers[0].beat) + 5;
+      const nbx2 = beatToX(noteMembers[noteMembers.length-1].beat) + 5;
+      h += `<line x1="${nbx1}" y1="${beamY}" x2="${nbx2}" y2="${beamY}" stroke="${beamColor}" stroke-width="3.5" opacity="0.7"/>`;
+    }
+
+    // "3" bracket above beam
+    h += `<line x1="${bx1}" y1="${bracketY}" x2="${bx2}" y2="${bracketY}" stroke="#777" stroke-width="1.2"/>`;
+    h += `<line x1="${bx1}" y1="${bracketY}" x2="${bx1}" y2="${bracketY+4}" stroke="#777" stroke-width="1.2"/>`;
+    h += `<line x1="${bx2}" y1="${bracketY}" x2="${bx2}" y2="${bracketY+4}" stroke="#777" stroke-width="1.2"/>`;
+    h += `<text x="${midX}" y="${bracketY-1}" text-anchor="middle" font-size="9" font-family="serif" fill="#777" font-style="italic">3</text>`;
+  }
+
+  // Beat number labels along the top
+  const beatNumRow = document.getElementById('beatNumRow');
+  let numHtml = '';
+  for (let m = 0; m < NUM_MEASURES; m++) {
+    for (let b = 1; b <= BEATS_PER_MEASURE; b++) {
+      const beat = m * BEATS_PER_MEASURE + (b - 1);
+      const x = beatToX(beat);
+      const pct = (x / SV_W) * 100;
+      numHtml += `<span style="position:absolute;left:${pct}%;transform:translateX(-50%);color:${b===1?'#666':'#bbb'};font-weight:${b===1?700:400}">${b}</span>`;
+    }
+  }
+  beatNumRow.style.position = 'relative';
+  beatNumRow.innerHTML = numHtml;
+
+  // Half-beat tick marks above staff
+  for (let b = 0; b < TOTAL_BEATS; b += 0.5) {
+    if (b % 1 !== 0) {
+      const x = beatToX(b);
+      h += `<line x1="${x}" y1="${LINE_Y - (NUM_LINES-1)*LINE_SPACING - 4}" x2="${x}" y2="${LINE_Y - (NUM_LINES-1)*LINE_SPACING - 1}" stroke="#ddd" stroke-width="1"/>`;
+    }
+  }
+
+  svg.innerHTML = h;
+}
+
+// ==================== LEGEND ====================
+function drawLegend() {
+  const noteValSet = [...new Set(notes.map(n => n.noteVal))];
+  const hasRests = notes.some(n => n.type === 'rest');
+  const nameMap = {
+    quarter:'四分音符', dotted_quarter:'付点四分音符',
+    eighth:'八分音符',  dotted_eighth:'付点八分音符',
+    sixteenth:'十六分音符',
+    triplet_eighth:'三連符'
+  };
+  const durMap = {
+    quarter:'1拍', dotted_quarter:'1.5拍',
+    eighth:'½拍',  dotted_eighth:'¾拍',
+    sixteenth:'¼拍',
+    triplet_eighth:'⅓拍×3'
+  };
+  const symMap = {
+    quarter:'♩', dotted_quarter:'♩.',
+    eighth:'♪',  dotted_eighth:'♪.',
+    sixteenth:'♬',
+    triplet_eighth:'3連'
+  };
+
+  let html = '';
+
+  html += `<div class="legend-item"><span class="legend-sym" style="color:var(--accent-red)">●</span><div class="legend-detail"><span class="legend-name">タップ（スペース / 任意のキー）</span></div></div>`;
+
+  html += '<div style="width:1px;background:var(--rule);margin:0 4px;"></div>';
+
+  for (const val of noteValSet) {
+    html += `<div class="legend-item"><span class="legend-sym">${symMap[val]}</span><div class="legend-detail"><span class="legend-name">${nameMap[val]}</span><span class="legend-dur">${durMap[val]}</span></div></div>`;
+  }
+
+  if (hasRests) html += '<div class="legend-item"><span class="legend-sym" style="color:#999">𝄽</span><div class="legend-detail"><span class="legend-name">休符（叩かない）</span></div></div>';
+  document.getElementById('legendArea').innerHTML = html;
+}
+
+// ==================== TRACK ====================
+function buildTrack() {
+  const wrap = document.getElementById('trackWrap');
+  // Remove old dynamic elements
+  wrap.querySelectorAll('.track-cursor, .track-beat-line, .track-note').forEach(e => e.remove());
+
+  notesDom = {};
+
+  // Beat lines
+  for (let b = 0; b <= TOTAL_BEATS; b += 0.5) {
+    const el = document.createElement('div');
+    el.className = 'track-beat-line' + (b % 1 === 0 ? ' strong' : '');
+    el.style.left = ((b / TOTAL_BEATS) * 100) + '%';
+    wrap.appendChild(el);
+  }
+
+  // Notes
+  for (const note of notes) {
+    const el = document.createElement('div');
+    el.className = `track-note type-${note.type}`;
+    el.style.left = ((note.beat / TOTAL_BEATS) * 100) + '%';
+    const symMap2 = { quarter:'♩', dotted_quarter:'♩.', eighth:'♪', dotted_eighth:'♪.', sixteenth:'♬', triplet_eighth:'3' };
+    el.textContent = symMap2[note.noteVal] || '♩';
+    wrap.appendChild(el);
+    notesDom[note.beat] = el;
+  }
+
+  // Cursor
+  const cur = document.createElement('div');
+  cur.className = 'track-cursor';
+  cur.id = 'trackCursor';
+  cur.style.left = '0%';
+  wrap.appendChild(cur);
+}
+
+// ==================== INPUT UI ====================
+function buildInputUI() {
+  const sec = document.getElementById('inputSection');
+  sec.innerHTML = `
+    <button class="hit-btn type-a single-mode" id="btnA"
+      onmousedown="doHit('a')" ontouchstart="doHit('a')">
+      <div class="btn-label">タップ ♩</div>
+      <div class="btn-key">スペース / 任意のキー</div>
+    </button>`;
+}
+
+// ==================== GAME LOOP ====================
+function resetStats() {
+  score = perf = good = miss = combo = maxCombo = 0;
+  updateStatsUI();
+}
+
+function updateStatsUI() {
+  document.getElementById('sPerfect').textContent = perf;
+  document.getElementById('sGood').textContent = good;
+  document.getElementById('sMiss').textContent = miss;
+  document.getElementById('sCombo').textContent = combo;
+  document.getElementById('sScore').textContent = score;
+  const badge = document.getElementById('comboBadge');
+  badge.textContent = combo >= 5 ? combo + ' combo' : '';
+  if (combo > maxCombo) maxCombo = combo;
+}
+
+function startGame() {
+  if (isPlaying) return;
+  getCtx();
+  isPlaying = true;
+  resetStats();
+  notes.forEach(n => { n.hit = false; n.missed = false; });
+  buildTrack();
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('progressFill').style.width = '0%';
+
+  const beatDur = 60000 / bpm;
+  const countdown = 4;
+
+  // Schedule all metronome ticks: 4 countdown + all beats during playback
+  // Use Web Audio clock for accuracy
+  const ctx = getCtx();
+  const beatSec = 60 / bpm;
+  const now = ctx.currentTime + 0.05; // small offset to ensure scheduling
+
+  // Countdown ticks (4 beats before start)
+  for (let i = 0; i < countdown; i++) {
+    scheduleMetronomeTick(now + i * beatSec, i === 0);
+  }
+
+  // Playback ticks: TOTAL_BEATS beats (8 beats = 2 measures of 4/4)
+  for (let i = 0; i < TOTAL_BEATS; i++) {
+    const isAccent = (i % BEATS_PER_MEASURE) === 0;
+    scheduleMetronomeTick(now + (countdown + i) * beatSec, isAccent);
+  }
+
+  setTimeout(() => {
+    startTime = performance.now();
+
+    function loop(now) {
+      const elapsed = now - startTime;
+      const curBeat = elapsed / beatDur;
+      const pct = Math.min(1, curBeat / TOTAL_BEATS);
+      document.getElementById('progressFill').style.width = (pct * 100) + '%';
+
+      const cur = document.getElementById('trackCursor');
+      if (cur) cur.style.left = (pct * 100) + '%';
+
+      // Auto-miss
+      for (const note of notes) {
+        if (!note.hit && !note.missed && note.type !== "rest") {
+          const delta = curBeat - note.beat;
+          if (delta > 0.45) {
+            note.missed = true;
+            miss++; combo = 0;
+            updateStatsUI();
+            showJudge('Miss');
+            notesDom[note.beat]?.classList.add('missed');
+          }
+        }
+      }
+
+      if (curBeat >= TOTAL_BEATS + 0.5) {
+        endGame();
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+  }, countdown * beatDur);
+}
+
+function endGame() {
+  isPlaying = false;
+  cancelAnimationFrame(raf);
+  document.getElementById('startBtn').disabled = false;
+
+  const total = perf + good + miss;
+  const acc = total > 0 ? ((perf * 300 + good * 100) / (total * 300)) : 0;
+  const grade = acc >= 0.95 ? 'S' : acc >= 0.8 ? 'A' : acc >= 0.6 ? 'B' : 'C';
+
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resGrade').className = 'result-grade grade-' + grade;
+  document.getElementById('resAcc').textContent = '正答率 ' + Math.round(acc * 100) + '%';
+  document.getElementById('resPerfect').textContent = perf;
+  document.getElementById('resGood').textContent = good;
+  document.getElementById('resMiss').textContent = miss;
+  document.getElementById('overlay').classList.add('show');
+}
+
+// ==================== HIT LOGIC ====================
+function doHit(type) {
+  if (!isPlaying) {
+    playHit('a');
+    animBtn('a');
+    return;
+  }
+  playHit('a');
+  animBtn('a');
+
+  const beatDur = 60000 / bpm;
+  const elapsed = performance.now() - startTime;
+  const curBeat = elapsed / beatDur;
+
+  let best = null, bestDelta = Infinity;
+  for (const note of notes) {
+    if (note.hit || note.missed || note.type === "rest") continue;
+    const d = Math.abs(curBeat - note.beat);
+    if (d < bestDelta) { bestDelta = d; best = note; }
+  }
+
+  const deltaMs = bestDelta * beatDur;
+
+  if (!best || deltaMs > 300) {
+    miss++; combo = 0;
+    updateStatsUI();
+    showJudge('Miss');
+    return;
+  }
+
+  best.hit = true;
+  const el = notesDom[best.beat];
+
+  if (deltaMs < 80) {
+    perf++; combo++; score += 300;
+    updateStatsUI();
+    showJudge('Perfect');
+    el?.classList.add('hit-anim');
+  } else if (deltaMs < 200) {
+    good++; combo++; score += 100;
+    updateStatsUI();
+    showJudge('Good');
+    el?.classList.add('hit-anim');
+  } else {
+    miss++; combo = 0;
+    updateStatsUI();
+    showJudge('Miss');
+    el?.classList.add('missed');
+  }
+}
+
+function animBtn(type) {
+  const id = type === 'a' ? 'btnA' : 'btnB';
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('pressed');
+  setTimeout(() => el.classList.remove('pressed'), 100);
+}
+
+let judgeTimer;
+function showJudge(text) {
+  const el = document.getElementById('judgeText');
+  el.className = 'judgment-text';
+  void el.offsetWidth;
+  el.textContent = text;
+  el.className = 'judgment-text show-' + text.toLowerCase();
+  clearTimeout(judgeTimer);
+  judgeTimer = setTimeout(() => { el.className = 'judgment-text'; }, 600);
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.key === ' ' || e.key === 'Enter') {
+    if (isPlaying) doHit('a');
+    else startGame();
+  } else if (e.key.length === 1 && isPlaying) {
+    doHit('a');
+  }
+});
+
+// ==================== CONTROLS ====================
+document.getElementById('bpmSlider').addEventListener('input', function() {
+  bpm = +this.value;
+  document.getElementById('bpmVal').textContent = bpm;
+});
+
+document.getElementById('diffSel').addEventListener('change', function() {
+  diff = this.value;
+  generateAndDraw();
+});
+
+function previewRhythm() {
+  if (isPlaying) return;
+  const btn = document.getElementById('previewBtn');
+  btn.disabled = true;
+  btn.textContent = '▶ 再生中...';
+
+  const ctx = getCtx();
+  const beatSec = 60 / bpm;
+  const now = ctx.currentTime + 0.05;
+
+  // 4 count-in ticks
+  for (let i = 0; i < 4; i++) {
+    scheduleMetronomeTick(now + i * beatSec, i === 0);
+  }
+
+  // Schedule clap for each non-rest note
+  const playableNotes = notes.filter(n => n.type !== 'rest');
+  for (const note of playableNotes) {
+    const t = now + 4 * beatSec + note.beat * beatSec;
+    playClap(t);
+  }
+
+  // Also keep metronome ticking during playback
+  for (let i = 0; i < TOTAL_BEATS; i++) {
+    scheduleMetronomeTick(now + (4 + i) * beatSec, i % BEATS_PER_MEASURE === 0);
+  }
+
+  const totalDur = (4 + TOTAL_BEATS + 0.5) * beatSec * 1000;
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = '♪ お手本を聴く';
+  }, totalDur);
+}
+
+function generateAndDraw() {
+  generatePattern();
+  drawStaff();
+  drawLegend();
+  buildInputUI();
+  buildTrack();
+  resetStats();
+}
+
+function restartSame() {
+  document.getElementById('overlay').classList.remove('show');
+  notes.forEach(n => { n.hit = false; n.missed = false; });
+  startGame();
+}
+
+function closeResult() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ==================== INIT ====================
+generateAndDraw();
+</script>
+</body>
+</html>
